@@ -1,0 +1,7 @@
+{
+  "name": "Samsung Takvim",
+  "description": "Android 7.0 (Minimum SDK 24) ve üzeri sürümlerle %100 uyumlu, One UI estetiğine sahip, Gemini AI destekli akıllı takvim uygulaması.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
