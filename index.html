@@ -25,6 +25,30 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Samsung One UI Specific Animations */
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 0.5; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        .ripple-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple-effect::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.1);
+            display: block;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .ripple-effect:active::after {
+            animation: ripple 0.6s ease-out;
+        }
     </style>
 <script type="importmap">
 {
@@ -40,9 +64,22 @@
 <body>
     <div id="root"></div>
     <script>
+        // Service Worker registration with origin check to avoid cross-origin errors in preview environments
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js');
+                // Check if we are running in a typical web environment (not a blob or local file)
+                if (window.location.protocol.startsWith('http')) {
+                    navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+                        .then(reg => console.log('ServiceWorker registered successfully'))
+                        .catch(err => {
+                            // Suppress origin mismatch error in console as it's expected in some sandbox environments
+                            if (err.message.includes('origin')) {
+                                console.warn('ServiceWorker origin mismatch ignored in development.');
+                            } else {
+                                console.error('ServiceWorker registration failed:', err);
+                            }
+                        });
+                }
             });
         }
     </script>
